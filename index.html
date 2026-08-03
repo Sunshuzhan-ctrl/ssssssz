@@ -1,0 +1,178 @@
+import tkinter as tk
+import random
+import math
+
+# 创建窗口
+root = tk.Tk()
+root.title("🌌 星空下的告白")
+root.geometry("800x600")
+root.resizable(False, False)
+
+canvas = tk.Canvas(root, width=800, height=600, bg="black")
+canvas.pack()
+
+# -----------------
+# 创建星星
+# -----------------
+
+stars = []
+
+for i in range(150):
+    x = random.randint(0,800)
+    y = random.randint(0,600)
+    r = random.choice([1,1,2])
+
+    star = canvas.create_oval(
+        x-r,y-r,
+        x+r,y+r,
+        fill="white",
+        outline=""
+    )
+
+    stars.append(star)
+
+
+# -----------------
+# 创建爱心
+# -----------------
+
+heart_points=[]
+
+for t in range(0,360):
+    angle=math.radians(t)
+
+    x=16*(math.sin(angle)**3)
+    y=13*math.cos(angle)-5*math.cos(2*angle)-2*math.cos(3*angle)-math.cos(4*angle)
+
+    heart_points.append(
+        (400+x*8,300-y*8)
+    )
+
+
+flat=[]
+for p in heart_points:
+    flat.extend(p)
+
+
+heart=canvas.create_polygon(
+    flat,
+    fill="red",
+    outline="pink"
+)
+
+
+# -----------------
+# 流星
+# -----------------
+
+meteors=[]
+
+
+def create_meteor():
+
+    x=random.randint(0,800)
+    y=random.randint(0,200)
+
+    meteor=canvas.create_line(
+        x,y,
+        x-80,y+80,
+        fill="white",
+        width=3
+    )
+
+    meteors.append(
+        [meteor,x,y]
+    )
+
+
+def move_meteor():
+
+    for m in meteors[:]:
+
+        obj,x,y=m
+
+        canvas.move(
+            obj,
+            -8,
+            8
+        )
+
+        pos=canvas.coords(obj)
+
+        if pos[1]>600:
+            canvas.delete(obj)
+            meteors.remove(m)
+
+
+    if random.random()<0.08:
+        create_meteor()
+
+    root.after(30,move_meteor)
+
+
+# -----------------
+# 爱心跳动
+# -----------------
+
+scale=1
+direction=1
+
+
+def heartbeat():
+
+    global scale,direction
+
+    if scale>1.05:
+        direction=-1
+
+    if scale<0.95:
+        direction=1
+
+    canvas.scale(
+        heart,
+        400,
+        300,
+        1+0.005*direction,
+        1+0.005*direction
+    )
+
+    root.after(50,heartbeat)
+
+
+
+# -----------------
+# 文字
+# -----------------
+
+text_lines=[
+    "🌌 在无数星辰里",
+    "我遇见了特别的你",
+    "",
+    "愿未来的每一天",
+    "都有你的笑容 ❤️"
+]
+
+
+def show_text(index=0):
+
+    if index<len(text_lines):
+
+        canvas.create_text(
+            400,
+            500+index*25,
+            text=text_lines[index],
+            fill="white",
+            font=("微软雅黑",18)
+        )
+
+        root.after(
+            800,
+            lambda:show_text(index+1)
+        )
+
+
+heartbeat()
+move_meteor()
+show_text()
+
+root.mainloop()
